@@ -14,7 +14,7 @@ const PAGE_SIZE = 100;
 const BADGE: Record<WordStatus, string> = {
   known: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300",
   learning: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
-  new: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-300",
+  new: "bg-sapphire-100 text-sapphire-700 dark:bg-sapphire-900/50 dark:text-sapphire-300",
 };
 
 const actionClass =

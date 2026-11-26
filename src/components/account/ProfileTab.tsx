@@ -10,7 +10,7 @@ const ProfileTab = () => {
     <div className="flex flex-col gap-4">
       <Panel>
         <div className="flex items-center gap-4">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-cyan-100 text-4xl dark:bg-cyan-900/50">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-sapphire-100 text-4xl dark:bg-sapphire-900/50">
             {profile.avatar}
           </span>
           <div>

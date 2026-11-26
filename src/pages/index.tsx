@@ -62,7 +62,7 @@ export default function IndexPage() {
           <button
             type="button"
             onClick={startSession}
-            className="rounded-full bg-cyan-600 px-5 py-2 font-semibold text-white hover:bg-cyan-700"
+            className="rounded-full bg-sapphire-600 px-5 py-2 font-semibold text-white hover:bg-sapphire-700"
           >
             Next session
           </button>
@@ -95,7 +95,7 @@ export default function IndexPage() {
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700">
           <div
-            className="h-full rounded-full bg-cyan-600 transition-[width]"
+            className="h-full rounded-full bg-sapphire-600 transition-[width]"
             style={{ width: `${Math.min(100, (day.reviewed / goal) * 100)}%` }}
           />
         </div>

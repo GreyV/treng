@@ -18,7 +18,7 @@ const StatsTab = () => {
   const tiles = [
     { label: "Known", value: counts.known, hint: `of ${WORDS.length} words`, color: "text-emerald-600 dark:text-emerald-400" },
     { label: "Learning", value: counts.learning, hint: "to repeat", color: "text-amber-600 dark:text-amber-400" },
-    { label: "New", value: counts.new, hint: "not seen yet", color: "text-cyan-600 dark:text-cyan-400" },
+    { label: "New", value: counts.new, hint: "not seen yet", color: "text-sapphire-600 dark:text-sapphire-400" },
     { label: "Streak", value: `🔥 ${days}`, hint: days === 1 ? "day" : "days", color: "" },
   ];
 
@@ -45,7 +45,7 @@ const StatsTab = () => {
           </p>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700">
-          <div className="h-full rounded-full bg-cyan-600" style={{ width: `${goalPercent}%` }} />
+          <div className="h-full rounded-full bg-sapphire-600" style={{ width: `${goalPercent}%` }} />
         </div>
         <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
           {day.learned} {day.learned === 1 ? "word" : "words"} learned today
@@ -60,7 +60,7 @@ const StatsTab = () => {
               <span className="text-xs text-gray-500 dark:text-gray-400">{d.reviewed || ""}</span>
               <div
                 className={`w-full max-w-[2.5rem] rounded-t-md ${
-                  d.reviewed >= profile.dailyGoal ? "bg-emerald-500" : "bg-cyan-600"
+                  d.reviewed >= profile.dailyGoal ? "bg-emerald-500" : "bg-sapphire-600"
                 }`}
                 // 85% at most, leaving room for the number above the bar.
                 style={{ height: `${(d.reviewed / barMax) * 85}%`, minHeight: d.reviewed ? 4 : 0 }}
@@ -81,7 +81,7 @@ const StatsTab = () => {
       {Object.keys(activity).length === 0 && (
         <p className="text-center text-gray-500 dark:text-gray-400">
           No activity yet.{" "}
-          <Link href="/" className="font-semibold text-cyan-600 underline">
+          <Link href="/" className="font-semibold text-sapphire-600 underline">
             Start learning
           </Link>
         </p>

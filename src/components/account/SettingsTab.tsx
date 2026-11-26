@@ -39,7 +39,7 @@ const SettingsTab = () => {
                 value={settings.requeueGap}
                 onChange={(e) => updateSettings({ requeueGap: Number(e.target.value) })}
                 aria-label="Repeat a missed word after this many cards"
-                className="w-48 accent-cyan-600"
+                className="w-48 accent-sapphire-600"
               />
               <span className="font-semibold">
                 {settings.requeueGap} {settings.requeueGap === 1 ? "card" : "cards"}
@@ -66,7 +66,7 @@ const SettingsTab = () => {
                     updateSettings({ shuffle: e.target.checked });
                     setReshuffled(false);
                   }}
-                  className="h-4 w-4 accent-cyan-600"
+                  className="h-4 w-4 accent-sapphire-600"
                 />
                 Shuffle
               </label>

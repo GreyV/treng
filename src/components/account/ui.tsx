@@ -29,7 +29,7 @@ export function Segmented<T extends string | number>({ label, options, value, on
           role="radio"
           aria-checked={option.value === value}
           onClick={() => onChange(option.value)}
-          className="min-w-[3rem] rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium transition hover:bg-black/5 aria-checked:border-cyan-600 aria-checked:bg-cyan-600 aria-checked:text-white dark:border-slate-600 dark:hover:bg-white/10"
+          className="min-w-[3rem] rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium transition hover:bg-black/5 aria-checked:border-sapphire-600 aria-checked:bg-sapphire-600 aria-checked:text-white dark:border-slate-600 dark:hover:bg-white/10"
         >
           {option.label}
         </button>

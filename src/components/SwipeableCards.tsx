@@ -134,7 +134,7 @@ const SwipeableCards = ({
             <button
               type="button"
               onClick={restart}
-              className="rounded-full bg-cyan-600 px-5 py-2 font-semibold text-white hover:bg-cyan-700"
+              className="rounded-full bg-sapphire-600 px-5 py-2 font-semibold text-white hover:bg-sapphire-700"
             >
               Start over
             </button>
