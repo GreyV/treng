@@ -50,8 +50,7 @@ src/
 │   └── stats.ts             # Counts, streak, session building
 ├── pages/
 │   ├── index.tsx            # Learning page: one session of cards
-│   ├── account.tsx          # Account page (?tab=progress|words|settings|profile)
-│   └── api/hello.ts         # Placeholder API route from the Next.js template
+│   └── account.tsx          # Account page (?tab=progress|words|settings|profile)
 ├── styles/
 │   └── globals.scss         # Tailwind layers and global styles
 └── types.ts                 # Shared types (CardData, props)
