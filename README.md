@@ -30,7 +30,8 @@ Open [http://localhost:3000](http://localhost:3000). Swiping is touch-only for n
 | `npm run build` | Build for production                 |
 | `npm run start` | Serve the production build           |
 | `npm run lint`  | Run ESLint                           |
-| `npm run import:oxford` | Rebuild the word list from the Oxford site |
+
+The word list and translations are built and edited with local tools in [`tools/`](tools/), a separate package that is not part of the site: see [tools/README.md](tools/README.md).
 
 ## Project structure
 
@@ -44,6 +45,9 @@ src/
 │   └── account/             # Account tabs: progress, words, settings, profile
 ├── data/
 │   ├── oxford.json          # Oxford 3000/5000 words (generated)
+│   ├── word-edits.json      # Words added, hidden or changed in the admin app
+│   ├── merge-words.mjs      # Applies word-edits.json to the Oxford list
+│   ├── translations/uk.json # Ukrainian translations by word id (generated, edited in the admin app)
 │   └── words.ts             # Turns them into cards
 ├── lib/
 │   ├── store.ts             # Saved state (localStorage) and actions that change it
@@ -54,13 +58,15 @@ src/
 ├── styles/
 │   └── globals.scss         # Tailwind layers and global styles
 └── types.ts                 # Shared types (CardData, props)
-scripts/
-└── import-oxford.mjs        # Builds src/data/oxford.json
+tools/                       # Local tools for the word data, not deployed (own package.json)
+├── scripts/                 # Oxford and Wiktionary imports, LLM translation
+├── admin/                   # Admin app (Vite + React)
+└── data/                    # Script inputs and reports, not loaded by the app
 ```
 
 ## How it works
 
-- **Cards** are `{ id, text, pos, level, image }` objects from [`src/data/words.ts`](src/data/words.ts), passed to `<SwipeableCards data={...} />`. The picture is a random [picsum](https://picsum.photos/) photo seeded by the word id, so it stays the same for a word but has nothing to do with it.
+- **Cards** are `{ id, text, pos, level, translations, image }` objects from [`src/data/words.ts`](src/data/words.ts), passed to `<SwipeableCards data={...} />`. The picture is a random [picsum](https://picsum.photos/) photo seeded by the word id, so it stays the same for a word but has nothing to do with it.
 - **The deck** is a queue; the top three cards are shown as a stack. Swiping right ("know") removes the word. Swiping left ("again") puts it back three cards later (`REQUEUE_GAP` in [`SwipeableCards.tsx`](src/components/SwipeableCards.tsx)). When the queue is empty, a "Start over" button appears.
 - **A swipe counts** when the drag distance plus a bit of the release speed passes 120px (`SWIPE_THRESHOLD` and `VELOCITY_WEIGHT` in [`Card.tsx`](src/components/Card.tsx)), so a short fast flick also works. Otherwise the card springs back. Touch and mouse both work.
 - **Buttons and keys:** ✕ / ← and ✓ / → swipe the top card with the same animation; ↺, Backspace or Ctrl/Cmd+Z undo the last swipe.
@@ -71,11 +77,17 @@ scripts/
 
 ### Word list
 
-The words are the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) lists: 5975 entries, each one headword with one part of speech and a CEFR level from A1 to C1. To rebuild [`src/data/oxford.json`](src/data/oxford.json), run `npm run import:oxford` (it downloads the list page) or `npm run import:oxford -- page.html` with a saved copy.
+The words are the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) lists: 5975 entries, each one headword with one part of speech and a CEFR level from A1 to C1. [`src/data/oxford.json`](src/data/oxford.json) is built by `npm run import:oxford` in [`tools/`](tools/README.md).
 
 Progress is stored by id, so ids must stay stable. An id is the Oxford entry link plus the part of speech (`abandon_1-verb`, `lie1_1-verb`, `lie2_1-verb`), because one entry can cover several parts of speech and one word can have several entries.
 
 The lists belong to Oxford University Press. They are fine for a prototype; before publishing the app, get permission or switch to an open list such as the CEFR-J Wordlist.
+
+### Translations
+
+Ukrainian translations are stored by word id in [`src/data/translations/uk.json`](src/data/translations/uk.json) (`{ "light_2-adjective": ["світлий", "легкий"] }`), so a word's translation survives a rebuild of the word list. They are collected from Wiktionary and picked and checked by an LLM; words are added, hidden or changed in [`src/data/word-edits.json`](src/data/word-edits.json), applied by [`merge-words.mjs`](src/data/merge-words.mjs). Both files are written by the tools in [`tools/`](tools/README.md) and committed like any other change.
+
+Wiktionary content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app must credit Wiktionary, and the translations built from it are shared under the same license.
 
 Images are loaded through `next/image`, so any new image host must be allowed in `images.remotePatterns` in [`next.config.js`](next.config.js). Only `picsum.photos` is allowed at the moment.
 

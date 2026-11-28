@@ -11,6 +11,8 @@ export interface CardData {
   pos: string;
   /** CEFR level of the word, A1–C1. */
   level: Level;
+  /** Ukrainian translations, the most common meaning first; empty if none yet. */
+  translations: string[];
 }
 
 export type SwipeDirection = "left" | "right";

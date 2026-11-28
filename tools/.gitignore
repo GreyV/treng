@@ -1,0 +1,7 @@
+/node_modules/
+# downloads kept between script runs (the Wiktionary dump)
+/.cache/
+# prompts and replies of npm run translate -- --export/--send, kept until imported
+/data/translate-parts/
+# the LLM settings and key
+.env*.local

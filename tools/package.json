@@ -1,0 +1,27 @@
+{
+  "name": "treng-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local tools for the treng word data: imports, LLM translation, admin app. Not deployed.",
+  "scripts": {
+    "admin": "vite --config admin/vite.config.mjs --configLoader native",
+    "typecheck": "tsc",
+    "import:oxford": "node scripts/import-oxford.mjs",
+    "import:wiktionary": "node scripts/import-wiktionary.mjs",
+    "translate": "node --env-file-if-exists=.env.local scripts/translate.mjs --concurrency 1",
+    "translate:gemini": "LLM_PROVIDER=gemini node --env-file-if-exists=.env.local scripts/translate.mjs --concurrency 1 --steps"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.21",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^3.3.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
+  }
+}

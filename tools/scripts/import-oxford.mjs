@@ -10,7 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const URL = "https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000";
-const OUT = new globalThis.URL("../src/data/oxford.json", import.meta.url);
+const OUT = new globalThis.URL("../../src/data/oxford.json", import.meta.url);
 const LEVELS = new Set(["A1", "A2", "B1", "B2", "C1"]);
 
 async function loadPage(file) {
