@@ -41,6 +41,7 @@ src/
 │   ├── SwipeableCards.tsx   # The deck: queue, stack, buttons, undo
 │   ├── Card.tsx             # One card: drag, tilt and fly-out animation
 │   ├── CardContent.tsx      # The word shown over the image
+│   ├── QuizDeck.tsx         # Quiz mode: the word and three translations to pick from
 │   ├── Layout.tsx           # Header with navigation, wraps every page
 │   └── account/             # Account tabs: progress, words, settings, profile
 ├── data/
@@ -51,7 +52,8 @@ src/
 │   └── words.ts             # Turns them into cards
 ├── lib/
 │   ├── store.ts             # Saved state (localStorage) and actions that change it
-│   └── stats.ts             # Counts, streak, session building
+│   ├── stats.ts             # Counts, streak, session building
+│   └── quiz.ts              # Answer options for the quiz
 ├── pages/
 │   ├── index.tsx            # Learning page: one session of cards
 │   └── account.tsx          # Account page (?tab=progress|words|settings|profile)
@@ -71,6 +73,7 @@ tools/                       # Local tools for the word data, not deployed (own 
 - **A swipe counts** when the drag distance plus a bit of the release speed passes 120px (`SWIPE_THRESHOLD` and `VELOCITY_WEIGHT` in [`Card.tsx`](src/components/Card.tsx)), so a short fast flick also works. Otherwise the card springs back. Touch and mouse both work.
 - **Translation:** tap or click the card (or press Space, ↑ or ↓) to show the translations under the word, tap again to hide them. A drag does not count as a tap. Each card starts hidden, also when it comes back. A word without a translation shows "No translation yet". The word list in the account shows translations too, and its search finds words by them.
 - **Buttons and keys:** ✕ / ← and ✓ / → swipe the top card with the same animation; ↺, Backspace or Ctrl/Cmd+Z undo the last swipe.
+- **Quiz mode:** the switch above the progress bar changes between Cards and Quiz; the choice is saved in settings and starts a new session. The quiz shows the English word and three Ukrainian translations: the word's main translation and the main translations of two other words, of the same part of speech when possible, never one of the word's own meanings ([`src/lib/quiz.ts`](src/lib/quiz.ts)). Pick one with a tap or 1, 2, 3. A right answer marks the word known and the next word comes by itself; a wrong one shows the right answer and all the word's translations, marks the word as learning and brings it back a few words later with new options; Enter, Space or → goes on. Only words with a translation are asked. There is no undo in the quiz.
 - **Callbacks:** `onSwipeLeft(id)` and `onSwipeRight(id)` on `SwipeableCards` receive the id of the swiped card. Undo calls `onUndo(id, dir)`.
 - **Progress** is saved in `localStorage` under `treng:v1` ([`src/lib/store.ts`](src/lib/store.ts)); there is no login, so it stays in one browser. Each swipe updates the word's status (new → learning → known) and today's counts; undo reverts both.
 - **Sessions** take the words still being learned first, then new ones, up to the session size from settings. New words start at the English level from the profile and go up, easiest level first; easier words are skipped as most likely known (a C2 learner gets C1 words, the hardest in the list). Within a level, new words are shuffled by a seed saved in settings, so the order is random but the same in every session, and a word keeps its place when others are learned; "New order" in settings picks a new seed and turns shuffle on; the next session uses it. With shuffle off they go in list (alphabetical) order. Known words are skipped.

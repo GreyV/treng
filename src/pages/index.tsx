@@ -2,17 +2,43 @@ import { useRef, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 
+import QuizDeck from "@/components/QuizDeck";
 import SwipeableCards, { MAX_HISTORY } from "@/components/SwipeableCards";
 import { WORDS } from "@/data/words";
+import { withTranslations } from "@/lib/quiz";
 import { buildSession, countByStatus, newWordsFor, streak, today } from "@/lib/stats";
-import { WordProgress, getAppState, recordAnswer, revertAnswer, useAppState, useHydrated } from "@/lib/store";
+import {
+  LearnMode,
+  WordProgress,
+  getAppState,
+  recordAnswer,
+  revertAnswer,
+  updateSettings,
+  useAppState,
+  useHydrated,
+} from "@/lib/store";
 
 import { CardData, SwipeDirection } from "@/types";
 
+// The quiz can only ask words that have a translation.
+const QUIZ_WORDS = withTranslations(WORDS);
+const wordsFor = (mode: LearnMode) => (mode === "quiz" ? QUIZ_WORDS : WORDS);
+
+const MODES: readonly { value: LearnMode; label: string; hint: string }[] = [
+  { value: "cards", label: "Cards", hint: "Swipe right if you know the word" },
+  { value: "quiz", label: "Quiz", hint: "Pick the right translation" },
+];
+
 interface Session {
   id: number;
+  mode: LearnMode;
   words: CardData[];
 }
+
+const newSession = (id: number): Session => {
+  const { progress, settings, profile } = getAppState();
+  return { id, mode: settings.mode, words: buildSession(wordsFor(settings.mode), progress, settings, profile.level) };
+};
 
 export default function IndexPage() {
   const state = useAppState();
@@ -24,13 +50,18 @@ export default function IndexPage() {
   // Build the session once saved progress is known. It must not follow every
   // progress change, or each swipe would start a new deck.
   if (hydrated && session === null) {
-    setSession({ id: 1, words: buildSession(WORDS, state.progress, state.settings, state.profile.level) });
+    setSession(newSession(1));
   }
 
   const startSession = () => {
-    const { progress, settings, profile } = getAppState();
     undoStack.current = [];
-    setSession((prev) => ({ id: (prev?.id ?? 0) + 1, words: buildSession(WORDS, progress, settings, profile.level) }));
+    setSession((prev) => newSession((prev?.id ?? 0) + 1));
+  };
+
+  const changeMode = (mode: LearnMode) => {
+    if (mode === session?.mode) return;
+    updateSettings({ mode });
+    startSession();
   };
 
   const answer = (id: string, known: boolean) => {
@@ -46,8 +77,10 @@ export default function IndexPage() {
   const goal = state.profile.dailyGoal;
   const days = streak(state.activity);
   // Words still to learn at the learner's level; easier new words are not counted.
+  const activeMode = session?.mode ?? state.settings.mode;
+  const pool = wordsFor(activeMode);
   const remaining =
-    countByStatus(WORDS, state.progress).learning + newWordsFor(WORDS, state.progress, state.profile.level).length;
+    countByStatus(pool, state.progress).learning + newWordsFor(pool, state.progress, state.profile.level).length;
 
   const sessionDone = (
     <div className="flex h-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-gray-300 p-6 text-center dark:border-slate-600">
@@ -81,10 +114,33 @@ export default function IndexPage() {
     <>
       <Head>
         <title>Treng</title>
-        <meta name="description" content="Learn English words with swipeable flashcards" />
+        <meta name="description" content="Learn English words with swipeable flashcards and quizzes" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
+
+      <div className="mx-auto mb-4 flex w-full max-w-sm flex-col items-center gap-1.5">
+        <div
+          role="radiogroup"
+          aria-label="Learning mode"
+          className="flex w-full rounded-full bg-gray-200/70 p-1 ring-1 ring-inset ring-black/5 dark:bg-slate-800 dark:ring-white/10"
+        >
+          {MODES.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={value === activeMode}
+              disabled={!session}
+              onClick={() => changeMode(value)}
+              className="flex-1 rounded-full px-3 py-1.5 text-sm font-medium text-gray-600 transition hover:text-gray-900 aria-checked:bg-white aria-checked:text-sapphire-700 aria-checked:shadow-sm dark:text-gray-300 dark:hover:text-white dark:aria-checked:bg-sapphire-600 dark:aria-checked:text-white"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{MODES.find((m) => m.value === activeMode)?.hint}</p>
+      </div>
 
       <div className="mx-auto mb-5 w-full max-w-sm">
         <div className="mb-1.5 flex justify-between text-sm text-gray-500 dark:text-gray-400">
@@ -101,7 +157,16 @@ export default function IndexPage() {
         </div>
       </div>
 
-      {session ? (
+      {session?.mode === "quiz" ? (
+        <QuizDeck
+          key={session.id}
+          data={session.words}
+          pool={QUIZ_WORDS}
+          requeueGap={state.settings.requeueGap}
+          onAnswer={answer}
+          emptyState={sessionDone}
+        />
+      ) : session ? (
         <SwipeableCards
           key={session.id}
           data={session.words}

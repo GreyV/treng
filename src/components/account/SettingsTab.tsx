@@ -29,7 +29,7 @@ const SettingsTab = () => {
 
           <Field
             label="Repeat a missed word after"
-            hint="A word swiped left comes back after this many other cards."
+            hint="A word swiped left or answered wrong comes back after this many other cards."
           >
             <div className="flex items-center gap-3">
               <input

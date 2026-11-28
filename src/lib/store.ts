@@ -23,10 +23,14 @@ export interface Profile {
   dailyGoal: number;
 }
 
+/** How words are practised: swipe cards, or pick the translation out of three. */
+export type LearnMode = "cards" | "quiz";
+
 export interface Settings {
+  mode: LearnMode;
   /** Words per session; 0 means all words that are not known yet. */
   sessionSize: number;
-  /** A word swiped left comes back after this many other cards. */
+  /** A missed word comes back after this many other cards. */
   requeueGap: number;
   /** Show new words in random order instead of list order. */
   shuffle: boolean;
@@ -55,7 +59,7 @@ export const DEFAULT_STATE: AppState = {
   version: 1,
   profile: { name: "", avatar: "🙂", level: "A2", dailyGoal: 10 },
   // The seed is 0 only until the saved state is loaded in the browser.
-  settings: { sessionSize: 10, requeueGap: 3, shuffle: true, shuffleSeed: 0 },
+  settings: { mode: "cards", sessionSize: 10, requeueGap: 3, shuffle: true, shuffleSeed: 0 },
   progress: {},
   activity: {},
 };
