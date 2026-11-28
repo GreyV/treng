@@ -45,6 +45,9 @@ const Card = ({ card, depth, enterFrom, onLeave, onSwiped, ref }: CardProps) => 
   const reduceMotion = useReducedMotion();
   const [leaving, setLeaving] = useState(false);
   const leavingRef = useRef(false);
+  const [showTranslation, setShowTranslation] = useState(false);
+  // A drag ends with a click too; it must not toggle the translation.
+  const dragged = useRef(false);
 
   // Motion values update the DOM directly, so dragging does not re-render React.
   const x = useMotionValue(enterFrom ? offscreenX(enterFrom) : 0);
@@ -73,7 +76,15 @@ const Card = ({ card, depth, enterFrom, onLeave, onSwiped, ref }: CardProps) => 
     ).then(() => onSwiped(dir));
   };
 
-  useImperativeHandle(ref, () => ({ swipe: (dir) => flyOut(dir) }));
+  useImperativeHandle(ref, () => ({
+    swipe: (dir) => flyOut(dir),
+    toggleTranslation: () => setShowTranslation((shown) => !shown),
+  }));
+
+  const handleClick = () => {
+    if (!isTop || leavingRef.current || dragged.current) return;
+    setShowTranslation((shown) => !shown);
+  };
 
   const handleDragEnd = (_event: unknown, { offset, velocity }: PanInfo) => {
     const travel = offset.x + velocity.x * VELOCITY_WEIGHT;
@@ -105,7 +116,10 @@ const Card = ({ card, depth, enterFrom, onLeave, onSwiped, ref }: CardProps) => 
         style={{ x, y, rotate }}
         drag={isTop && !leaving}
         dragMomentum={false}
+        onPointerDown={() => (dragged.current = false)}
+        onDragStart={() => (dragged.current = true)}
         onDragEnd={handleDragEnd}
+        onClick={handleClick}
       >
         <Image
           className="pointer-events-none object-cover"
@@ -130,7 +144,13 @@ const Card = ({ card, depth, enterFrom, onLeave, onSwiped, ref }: CardProps) => 
           AGAIN
         </motion.span>
 
-        <CardContent text={card.text} pos={card.pos} level={card.level} />
+        <CardContent
+          text={card.text}
+          pos={card.pos}
+          level={card.level}
+          translations={card.translations}
+          showTranslation={showTranslation}
+        />
       </motion.div>
     </motion.div>
   );

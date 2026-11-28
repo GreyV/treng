@@ -27,10 +27,12 @@ const WordsTab = () => {
   const [shown, setShown] = useState(PAGE_SIZE);
   const counts = countByStatus(WORDS, progress);
 
+  const q = query.trim().toLowerCase();
+  // Matches the English word or one of its translations.
   const words = WORDS.filter(
     (w) =>
       (filter === "all" || statusOf(progress, w.id) === filter) &&
-      w.text.toLowerCase().includes(query.trim().toLowerCase()),
+      (w.text.toLowerCase().includes(q) || w.translations.some((t) => t.toLowerCase().includes(q))),
   );
 
   return (
@@ -86,6 +88,11 @@ const WordsTab = () => {
                       <i>{word.pos}</i> · {word.level}
                     </span>
                   </p>
+                  {word.translations.length > 0 && (
+                    <p lang="uk" className="truncate text-sm text-gray-700 dark:text-gray-300">
+                      {word.translations.join(", ")}
+                    </p>
+                  )}
                   <p className="text-xs text-gray-500 dark:text-gray-400">
                     <span className={`mr-2 rounded px-1.5 py-0.5 font-medium ${BADGE[status]}`}>{status}</span>
                     {p && `✓ ${p.correct} · ✕ ${p.wrong}`}

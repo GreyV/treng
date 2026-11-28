@@ -1,8 +1,8 @@
 # Treng
 
-A mobile-first web app for learning English vocabulary with swipeable flashcards. Each card shows a picture and a word; swipe right if you know the word, or left to see it again a few cards later.
+A mobile-first web app for learning English vocabulary with swipeable flashcards. Each card shows a picture and a word; tap it to see the Ukrainian translation, swipe right if you know the word, or left to see it again a few cards later.
 
-> **Status:** early prototype. Words come from the Oxford 3000 and 5000 lists, pictures are random placeholders, progress is saved only in the browser, and there are no translations yet.
+> **Status:** early prototype. Words come from the Oxford 3000 and 5000 lists, pictures are random placeholders, progress is saved only in the browser, and many translations still wait for a person to check them.
 
 ## Tech stack
 
@@ -69,6 +69,7 @@ tools/                       # Local tools for the word data, not deployed (own 
 - **Cards** are `{ id, text, pos, level, translations, image }` objects from [`src/data/words.ts`](src/data/words.ts), passed to `<SwipeableCards data={...} />`. The picture is a random [picsum](https://picsum.photos/) photo seeded by the word id, so it stays the same for a word but has nothing to do with it.
 - **The deck** is a queue; the top three cards are shown as a stack. Swiping right ("know") removes the word. Swiping left ("again") puts it back three cards later (`REQUEUE_GAP` in [`SwipeableCards.tsx`](src/components/SwipeableCards.tsx)). When the queue is empty, a "Start over" button appears.
 - **A swipe counts** when the drag distance plus a bit of the release speed passes 120px (`SWIPE_THRESHOLD` and `VELOCITY_WEIGHT` in [`Card.tsx`](src/components/Card.tsx)), so a short fast flick also works. Otherwise the card springs back. Touch and mouse both work.
+- **Translation:** tap or click the card (or press Space, ↑ or ↓) to show the translations under the word, tap again to hide them. A drag does not count as a tap. Each card starts hidden, also when it comes back. A word without a translation shows "No translation yet". The word list in the account shows translations too, and its search finds words by them.
 - **Buttons and keys:** ✕ / ← and ✓ / → swipe the top card with the same animation; ↺, Backspace or Ctrl/Cmd+Z undo the last swipe.
 - **Callbacks:** `onSwipeLeft(id)` and `onSwipeRight(id)` on `SwipeableCards` receive the id of the swiped card. Undo calls `onUndo(id, dir)`.
 - **Progress** is saved in `localStorage` under `treng:v1` ([`src/lib/store.ts`](src/lib/store.ts)); there is no login, so it stays in one browser. Each swipe updates the word's status (new → learning → known) and today's counts; undo reverts both.
@@ -93,6 +94,5 @@ Images are loaded through `next/image`, so any new image host must be allowed in
 
 ## Roadmap
 
-- Show the translation or meaning of a word (e.g. flip the card on tap)
 - Sign-in and syncing progress between devices
 - Pictures that match the word

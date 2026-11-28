@@ -94,6 +94,11 @@ const SwipeableCards = ({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "ArrowLeft") swipe("left");
       else if (event.key === "ArrowRight") swipe("right");
+      else if (event.key === " " || event.key === "ArrowUp" || event.key === "ArrowDown") {
+        // Space would also scroll the page or press a focused button.
+        event.preventDefault();
+        if (!busy.current) topCard.current?.toggleTranslation();
+      }
       else if (event.key === "Backspace" || (event.key === "z" && (event.metaKey || event.ctrlKey))) {
         event.preventDefault();
         undo();

@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import Logo from "@/components/Logo";
 import { useAppState } from "@/lib/store";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin", "cyrillic"] });
 
 const CardsIcon = () => (
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} className="h-4 w-4" aria-hidden>

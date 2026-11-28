@@ -20,6 +20,8 @@ export type SwipeDirection = "left" | "right";
 /** Lets the deck swipe the top card from code (buttons, keyboard). */
 export interface CardHandle {
   swipe: (dir: SwipeDirection) => void;
+  /** Show or hide the translation. */
+  toggleTranslation: () => void;
 }
 
 export interface Props {
