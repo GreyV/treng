@@ -4,10 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/build-sw.mjs",
     "start": "firebase emulators:start --only hosting --project demo-treng",
-    "deploy": "next build && firebase deploy --only hosting",
-    "deploy:preview": "next build && firebase hosting:channel:deploy preview --expires 7d",
+    "deploy": "npm run build && firebase deploy --only hosting",
+    "deploy:preview": "npm run build && firebase hosting:channel:deploy preview --expires 7d",
     "lint": "eslint .",
     "prepare": "git config core.hooksPath .githooks"
   },

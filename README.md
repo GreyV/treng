@@ -27,7 +27,7 @@ Open [http://localhost:3000](http://localhost:3000). Swiping is touch-only for n
 | Command                  | What it does                                                           |
 | ------------------------ | ---------------------------------------------------------------------- |
 | `npm run dev`            | Start the dev server with hot reload                                   |
-| `npm run build`          | Build the static site into `out/`                                      |
+| `npm run build`          | Build the static site into `out/` and fill in the service worker       |
 | `npm run start`          | Serve `out/` as Firebase Hosting would, at http://localhost:5050       |
 | `npm run deploy`         | Build and publish to Firebase Hosting                                  |
 | `npm run deploy:preview` | Build and publish to a temporary preview URL that expires in 7 days    |
@@ -53,6 +53,14 @@ npx firebase use --add    # pick the project; writes .firebaserc, which is commi
 
 `npm run start` runs the Hosting emulator with these rules, without a Firebase project. Each deploy is a release in the console (Hosting → Release history), where an earlier one can be rolled back in one click.
 
+### Offline and updates
+
+After the first visit the app works without a network. The service worker in [`public/sw.js`](public/sw.js) saves every file of the build in Cache Storage when it installs: the pages, JS, CSS and fonts, and with the JS the word list and translations. From then on pages and files come from that cache first, online or not. A page that is not in the cache comes from the network, or offline from the cached 404 page. Pictures come from picsum, another origin, and are not saved, so offline a card shows no picture. Progress is in `localStorage` either way.
+
+`npm run build` runs [`scripts/build-sw.mjs`](scripts/build-sw.mjs) after `next build`. It writes the list of files and a version, a hash of their contents, into `out/sw.js`, so a deploy that changes any file brings a new service worker. The browser looks for one on every page load, and the app asks again each time it comes back to the screen. The new version installs next to the running one and waits, and a banner says it is ready ([`UpdateBanner.tsx`](src/components/UpdateBanner.tsx)): **Update** reloads the page with the new version, **Later** keeps the old one until every tab of the app is closed. The app never changes version by itself in the middle of a session.
+
+The service worker runs only in a production build, so try it with `npm run build && npm run start`; `next dev` removes one left on its origin. DevTools → Application → Service workers has an Offline switch and shows the waiting version.
+
 ## Project structure
 
 ```
@@ -63,6 +71,7 @@ src/
 │   ├── CardContent.tsx      # The word shown over the image
 │   ├── QuizDeck.tsx         # Quiz mode: the word and three translations to pick from
 │   ├── Layout.tsx           # Header with navigation, wraps every page
+│   ├── UpdateBanner.tsx     # Registers the service worker, shows "new version"
 │   └── account/             # Account tabs: progress, words, settings, profile
 ├── data/
 │   ├── oxford.json          # Oxford 3000/5000 words (generated)
@@ -80,6 +89,8 @@ src/
 ├── styles/
 │   └── globals.scss         # Tailwind layers and global styles
 └── types.ts                 # Shared types (CardData, props)
+public/sw.js                 # Service worker: the app offline (a template, filled in by the build)
+scripts/build-sw.mjs         # Writes the file list and version into out/sw.js
 tools/                       # Local tools for the word data, not deployed (own package.json)
 ├── scripts/                 # Oxford and Wiktionary imports, LLM translation
 ├── admin/                   # Admin app (Vite + React)
@@ -114,8 +125,6 @@ Ukrainian translations are stored by word id in [`src/data/translations/uk.json`
 Wiktionary content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app must credit Wiktionary, and the translations built from it are shared under the same license.
 
 Images are shown with `next/image` in `unoptimized` mode (a static export has no image optimizer), so the browser loads them straight from picsum and keeps them in its HTTP cache. A new image host needs no config.
-
-The service worker in [`public/sw.js`](public/sw.js) caches `/_next/image` requests, which the static export no longer makes, so for now it caches nothing. It is to be replaced by a service worker that keeps the whole app working offline.
 
 ## Roadmap
 

@@ -1,51 +1,83 @@
-// Service worker that keeps card images in the browser's Cache Storage.
+// Service worker that keeps the whole app working offline.
 //
-// Images go through next/image, so the browser asks for /_next/image?url=…&w=…&q=….
-// The first request for an image goes to the network and the response is saved;
-// every later request for the same image is answered from the cache, with no
-// network at all, even after a reload or offline. Other requests are not touched.
+// On install it saves every file of the build (HTML pages, JS, CSS, fonts; the
+// word list and translations are inside the JS) in Cache Storage, and from then
+// on answers requests for them from the cache, with or without a network.
+// Pictures come from picsum, another origin, and are not touched.
 //
-// Image URLs are stable (picsum.photos with the word id as the seed), so a saved
-// image never goes stale. To drop every saved image, change CACHE.
+// VERSION and PRECACHE are filled in by scripts/build-sw.mjs after next build,
+// in out/sw.js; this file in public/ is the template. Any change to the build
+// changes VERSION, so the browser sees a new sw.js and installs it next to the
+// running one. The new version waits until the page asks it to take over (the
+// "Update" banner, see UpdateBanner.tsx), or until every tab of the app is
+// closed: a page never gets new files in the middle of a session.
 
-const CACHE = "images-v1";
-// Oldest images are deleted beyond this many, so the cache cannot grow without end.
-const MAX_ENTRIES = 1500;
+const VERSION = "dev";
+const PRECACHE = [];
 
-self.addEventListener("install", () => self.skipWaiting());
+const CACHE = `app-${VERSION}`;
+// Served for a page that is not in the cache when there is no network.
+const NOT_FOUND = "/404";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      await Promise.all(
+        PRECACHE.map(async (url) => {
+          // "reload" skips the HTTP cache, so no stale file from an earlier build gets in.
+          const response = await fetch(url, { cache: "reload" });
+          // The 404 page comes with status 404, and is kept that way. Any other
+          // failed file fails the install, and the running version stays.
+          if (!response.ok && url !== NOT_FOUND) throw new Error(`Precache ${url}: ${response.status}`);
+          await cache.put(url, response);
+        }),
+      );
+    })(),
+  );
+});
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
+      // Files of earlier versions, and the image cache of the old service worker.
       const names = await caches.keys();
-      await Promise.all(names.filter((name) => name.startsWith("images-") && name !== CACHE).map((name) => caches.delete(name)));
+      await Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name)));
+      // The first install takes over the open page at once, so it works offline
+      // without a reload. An update only gets here after the page asked for it.
       await self.clients.claim();
     })(),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname !== "/_next/image") return;
-  event.respondWith(cacheFirst(event));
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") event.respondWith(page(url));
+  else event.respondWith(file(request));
 });
 
-async function cacheFirst(event) {
+/** A page from the cache (any ?query), else the network, else the cached 404 page. */
+async function page(url) {
   const cache = await caches.open(CACHE);
-  const cached = await cache.match(event.request);
+  const cached = await cache.match(url.pathname, { ignoreSearch: true });
   if (cached) return cached;
-
-  const response = await fetch(event.request);
-  if (response.ok) {
-    event.waitUntil(cache.put(event.request, response.clone()).then(() => trim(cache)));
+  try {
+    return await fetch(url);
+  } catch {
+    return (await cache.match(NOT_FOUND)) ?? Response.error();
   }
-  return response;
 }
 
-/** Deletes the oldest entries (keys come back in the order they were added). */
-async function trim(cache) {
-  const keys = await cache.keys();
-  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_ENTRIES)).map((key) => cache.delete(key)));
+/** A file from the cache, else the network. */
+async function file(request) {
+  const cached = await caches.match(request, { cacheName: CACHE });
+  return cached ?? fetch(request);
 }

@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import { motion } from "motion/react";
 
 import Logo from "@/components/Logo";
+import UpdateBanner from "@/components/UpdateBanner";
 import { useAppState } from "@/lib/store";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"] });
@@ -70,6 +71,8 @@ const Layout = ({ children }: { children: ReactNode }) => {
           </nav>
         </div>
       </header>
+
+      <UpdateBanner />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-8 pt-6">{children}</main>
     </div>
