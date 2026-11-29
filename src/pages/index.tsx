@@ -115,7 +115,6 @@ export default function IndexPage() {
       <Head>
         <title>Treng</title>
         <meta name="description" content="Learn English words with swipeable flashcards and quizzes" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
       <div className="mx-auto mb-4 flex w-full max-w-sm flex-col items-center gap-1.5">
