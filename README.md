@@ -95,6 +95,8 @@ Wiktionary content is licensed under [CC BY-SA 4.0](https://creativecommons.org/
 
 Images are loaded through `next/image`, so any new image host must be allowed in `images.remotePatterns` in [`next.config.js`](next.config.js). Only `picsum.photos` is allowed at the moment.
 
+Images are downloaded once and then come from a cache. The service worker in [`public/sw.js`](public/sw.js) answers `/_next/image` requests from the browser's Cache Storage and goes to the network only for an image it has not saved yet; it keeps the newest 1500 images. On the server, `next/image` keeps its optimized copies in `.next/cache/images` for 30 days (`images.minimumCacheTTL`). To see a changed image, bump `CACHE` in `sw.js` or clear the site data in the browser.
+
 ## Roadmap
 
 - Sign-in and syncing progress between devices
