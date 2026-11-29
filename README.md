@@ -24,14 +24,34 @@ Open [http://localhost:3000](http://localhost:3000). Swiping is touch-only for n
 
 ## Scripts
 
-| Command         | What it does                         |
-| --------------- | ------------------------------------ |
-| `npm run dev`   | Start the dev server with hot reload |
-| `npm run build` | Build for production                 |
-| `npm run start` | Serve the production build           |
-| `npm run lint`  | Run ESLint                           |
+| Command                  | What it does                                                           |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `npm run dev`            | Start the dev server with hot reload                                   |
+| `npm run build`          | Build the static site into `out/`                                      |
+| `npm run start`          | Serve `out/` as Firebase Hosting would, at http://localhost:5050       |
+| `npm run deploy`         | Build and publish to Firebase Hosting                                  |
+| `npm run deploy:preview` | Build and publish to a temporary preview URL that expires in 7 days    |
+| `npm run lint`           | Run ESLint                                                             |
 
 The word list and translations are built and edited with local tools in [`tools/`](tools/), a separate package that is not part of the site: see [tools/README.md](tools/README.md).
+
+## Deploy
+
+The app is a static site: `next build` exports it to `out/` (`output: 'export'` in [`next.config.js`](next.config.js)), and [Firebase Hosting](https://firebase.google.com/docs/hosting) serves it. There is no server code, so the free Spark plan is enough. The word data is built into the site, so a change made with the [admin app](tools/README.md#admin-app) goes live with the next deploy: commit it, then `npm run deploy`. The admin app itself is not deployed.
+
+One-time setup, after creating a project in the [Firebase console](https://console.firebase.google.com/):
+
+```bash
+npx firebase login
+npx firebase use --add    # pick the project; writes .firebaserc, which is committed
+```
+
+[`firebase.json`](firebase.json) sets how files are served:
+
+- `/account` serves `account.html` (`cleanUrls`), and an unknown path gets `404.html`. There is no catch-all rewrite to `index.html`: every page has its own HTML file, and a JS file that is gone after a deploy should fail as a 404, not come back as HTML.
+- Files in `/_next/static/` have a hash in their name, so browsers keep them for a year (`immutable`). Everything else, HTML and `sw.js` included, is `no-cache`: the browser checks for a new version on every load, so a deploy shows up at once.
+
+`npm run start` runs the Hosting emulator with these rules, without a Firebase project. Each deploy is a release in the console (Hosting → Release history), where an earlier one can be rolled back in one click.
 
 ## Project structure
 
@@ -93,9 +113,9 @@ Ukrainian translations are stored by word id in [`src/data/translations/uk.json`
 
 Wiktionary content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app must credit Wiktionary, and the translations built from it are shared under the same license.
 
-Images are loaded through `next/image`, so any new image host must be allowed in `images.remotePatterns` in [`next.config.js`](next.config.js). Only `picsum.photos` is allowed at the moment.
+Images are shown with `next/image` in `unoptimized` mode (a static export has no image optimizer), so the browser loads them straight from picsum and keeps them in its HTTP cache. A new image host needs no config.
 
-Images are downloaded once and then come from a cache. The service worker in [`public/sw.js`](public/sw.js) answers `/_next/image` requests from the browser's Cache Storage and goes to the network only for an image it has not saved yet; it keeps the newest 1500 images. On the server, `next/image` keeps its optimized copies in `.next/cache/images` for 30 days (`images.minimumCacheTTL`). To see a changed image, bump `CACHE` in `sw.js` or clear the site data in the browser.
+The service worker in [`public/sw.js`](public/sw.js) caches `/_next/image` requests, which the static export no longer makes, so for now it caches nothing. It is to be replaced by a service worker that keeps the whole app working offline.
 
 ## Roadmap
 

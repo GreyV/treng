@@ -1,18 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // A static site in out/, served by Firebase Hosting (see firebase.json).
+  // There is no Next.js server, so no API routes or getServerSideProps.
+  output: 'export',
   images: {
-    // Image URLs never change (picsum seed = word id), so the optimized copy
-    // in .next/cache/images is kept for 30 days instead of the default 4 hours.
-    minimumCacheTTL: 60 * 60 * 24 * 30,
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        //pathname: '/account123/**',
-      },
-    ],
+    // The image optimizer needs a server, so next/image loads the picsum URL as is.
+    unoptimized: true,
   },
 }
 

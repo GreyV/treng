@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "firebase emulators:start --only hosting --project demo-treng",
+    "deploy": "next build && firebase deploy --only hosting",
+    "deploy:preview": "next build && firebase hosting:channel:deploy preview --expires 7d",
     "lint": "eslint .",
     "prepare": "git config core.hooksPath .githooks"
   },
@@ -23,6 +25,7 @@
     "autoprefixer": "^10.4.14",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
+    "firebase-tools": "^15.37.0",
     "postcss": "^8.4.21",
     "tailwindcss": "^3.3.0",
     "typescript": "^5.9.3"
