@@ -53,6 +53,12 @@ npx firebase use --add    # pick the project; writes .firebaserc, which is commi
 
 `npm run start` runs the Hosting emulator with these rules, without a Firebase project. Each deploy is a release in the console (Hosting → Release history), where an earlier one can be rolled back in one click.
 
+### Installing
+
+The app can be installed to the home screen or as a desktop app: "Install" in Chrome's address bar or menu, "Add to Home Screen" in Safari's share menu. [`public/manifest.webmanifest`](public/manifest.webmanifest) gives the name, a standalone window and the icons; [`_document.tsx`](src/pages/_document.tsx) links it, with the icons for browser tabs and iOS and a theme color for each color scheme. Chrome offers to install only over HTTPS (or on localhost) and with the service worker running.
+
+The icons in [`public/icons/`](public/icons/) are drawn in `icon.svg` (rounded corners, for browsers) and `icon-maskable.svg` (full square with the artwork in the middle 80%, which Android may cut to a circle). `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180 px, full square, as iOS rounds it) and the 16 and 32 px images in `favicon.ico` are rendered from them; after changing an SVG, render the PNGs again at the same sizes.
+
 ### Offline and updates
 
 After the first visit the app works without a network. The service worker in [`public/sw.js`](public/sw.js) saves every file of the build in Cache Storage when it installs: the pages, JS, CSS and fonts, and with the JS the word list and translations. From then on pages and files come from that cache first, online or not. A page that is not in the cache comes from the network, or offline from the cached 404 page. Pictures come from picsum, another origin, and are not saved, so offline a card shows no picture. Progress is in `localStorage` either way.
@@ -89,7 +95,10 @@ src/
 ├── styles/
 │   └── globals.scss         # Tailwind layers and global styles
 └── types.ts                 # Shared types (CardData, props)
-public/sw.js                 # Service worker: the app offline (a template, filled in by the build)
+public/
+├── sw.js                    # Service worker: the app offline (a template, filled in by the build)
+├── manifest.webmanifest     # Name, colors and icons for installing the app
+└── icons/                   # App icons: SVG sources and the PNGs made from them
 scripts/build-sw.mjs         # Writes the file list and version into out/sw.js
 tools/                       # Local tools for the word data, not deployed (own package.json)
 ├── scripts/                 # Oxford and Wiktionary imports, LLM translation
