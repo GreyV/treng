@@ -4,8 +4,7 @@ import Link from "next/link";
 
 import QuizDeck from "@/components/QuizDeck";
 import SwipeableCards, { MAX_HISTORY } from "@/components/SwipeableCards";
-import { WORDS } from "@/data/words";
-import { withTranslations } from "@/lib/quiz";
+import { WordsError } from "@/components/WithWords";
 import { buildSession, countByStatus, newWordsFor, streak, today } from "@/lib/stats";
 import {
   LearnMode,
@@ -17,12 +16,12 @@ import {
   useAppState,
   useHydrated,
 } from "@/lib/store";
+import { Words, useWords } from "@/lib/words";
 
 import { CardData, SwipeDirection } from "@/types";
 
 // The quiz can only ask words that have a translation.
-const QUIZ_WORDS = withTranslations(WORDS);
-const wordsFor = (mode: LearnMode) => (mode === "quiz" ? QUIZ_WORDS : WORDS);
+const wordsFor = (words: Words, mode: LearnMode) => (mode === "quiz" ? words.quiz : words.all);
 
 const MODES: readonly { value: LearnMode; label: string; hint: string }[] = [
   { value: "cards", label: "Cards", hint: "Swipe right if you know the word" },
@@ -35,27 +34,34 @@ interface Session {
   words: CardData[];
 }
 
-const newSession = (id: number): Session => {
+const newSession = (id: number, words: Words): Session => {
   const { progress, settings, profile } = getAppState();
-  return { id, mode: settings.mode, words: buildSession(wordsFor(settings.mode), progress, settings, profile.level) };
+  return {
+    id,
+    mode: settings.mode,
+    words: buildSession(wordsFor(words, settings.mode), progress, settings, profile.level),
+  };
 };
 
 export default function IndexPage() {
   const state = useAppState();
   const hydrated = useHydrated();
+  const wordsState = useWords();
+  const words = wordsState.status === "ready" ? wordsState.words : null;
   const [session, setSession] = useState<Session | null>(null);
   // Progress before each swipe, so undo can put it back.
   const undoStack = useRef<(WordProgress | undefined)[]>([]);
 
-  // Build the session once saved progress is known. It must not follow every
-  // progress change, or each swipe would start a new deck.
-  if (hydrated && session === null) {
-    setSession(newSession(1));
+  // Build the session once saved progress and the words are known. It must not
+  // follow every progress change, or each swipe would start a new deck.
+  if (hydrated && words && session === null) {
+    setSession(newSession(1, words));
   }
 
   const startSession = () => {
+    if (!words) return;
     undoStack.current = [];
-    setSession((prev) => newSession((prev?.id ?? 0) + 1));
+    setSession((prev) => newSession((prev?.id ?? 0) + 1, words));
   };
 
   const changeMode = (mode: LearnMode) => {
@@ -78,7 +84,7 @@ export default function IndexPage() {
   const days = streak(state.activity);
   // Words still to learn at the learner's level; easier new words are not counted.
   const activeMode = session?.mode ?? state.settings.mode;
-  const pool = wordsFor(activeMode);
+  const pool = words ? wordsFor(words, activeMode) : [];
   const remaining =
     countByStatus(pool, state.progress).learning + newWordsFor(pool, state.progress, state.profile.level).length;
 
@@ -159,7 +165,7 @@ export default function IndexPage() {
         <QuizDeck
           key={session.id}
           data={session.words}
-          pool={QUIZ_WORDS}
+          pool={words?.quiz ?? []}
           requeueGap={state.settings.requeueGap}
           onAnswer={answer}
           emptyState={sessionDone}
@@ -174,8 +180,10 @@ export default function IndexPage() {
           onUndo={handleUndo}
           emptyState={sessionDone}
         />
+      ) : wordsState.status === "error" ? (
+        <WordsError />
       ) : (
-        // Saved progress is not read yet (server render / hydration).
+        // Saved progress or the words are not loaded yet.
         <div className="mx-auto mb-8 aspect-[2/3] w-full max-w-sm animate-pulse rounded-xl bg-gray-200 dark:bg-slate-800" />
       )}
     </>

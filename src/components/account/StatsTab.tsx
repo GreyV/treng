@@ -1,13 +1,14 @@
 import Link from "next/link";
 
-import { Panel } from "@/components/account/ui";
-import { WORDS } from "@/data/words";
+import { Panel, Skeleton } from "@/components/account/ui";
+import WithWords from "@/components/WithWords";
 import { accuracy, countByStatus, lastDays, streak, today } from "@/lib/stats";
 import { useAppState } from "@/lib/store";
+import { CardData } from "@/types";
 
-const StatsTab = () => {
+const Stats = ({ words }: { words: CardData[] }) => {
   const { progress, activity, profile } = useAppState();
-  const counts = countByStatus(WORDS, progress);
+  const counts = countByStatus(words, progress);
   const day = today(activity);
   const days = streak(activity);
   const acc = accuracy(progress);
@@ -16,7 +17,7 @@ const StatsTab = () => {
   const goalPercent = Math.min(100, Math.round((day.reviewed / profile.dailyGoal) * 100));
 
   const tiles = [
-    { label: "Known", value: counts.known, hint: `of ${WORDS.length} words`, color: "text-emerald-600 dark:text-emerald-400" },
+    { label: "Known", value: counts.known, hint: `of ${words.length} words`, color: "text-emerald-600 dark:text-emerald-400" },
     { label: "Learning", value: counts.learning, hint: "to repeat", color: "text-amber-600 dark:text-amber-400" },
     { label: "New", value: counts.new, hint: "not seen yet", color: "text-sapphire-600 dark:text-sapphire-400" },
     { label: "Streak", value: `🔥 ${days}`, hint: days === 1 ? "day" : "days", color: "" },
@@ -89,5 +90,7 @@ const StatsTab = () => {
     </div>
   );
 };
+
+const StatsTab = () => <WithWords loading={<Skeleton />}>{(words) => <Stats words={words.all} />}</WithWords>;
 
 export default StatsTab;

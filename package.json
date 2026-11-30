@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/build-sw.mjs",
+    "dev": "node --watch-path=src/data --watch-preserve-output scripts/build-words.mjs & next dev",
+    "build": "node scripts/build-words.mjs && next build && node scripts/build-sw.mjs",
     "start": "firebase emulators:start --only hosting --project demo-treng",
     "deploy": "npm run build && firebase deploy --only hosting",
     "deploy:preview": "npm run build && firebase hosting:channel:deploy preview --expires 7d",

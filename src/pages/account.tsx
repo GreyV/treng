@@ -5,6 +5,7 @@ import ProfileTab from "@/components/account/ProfileTab";
 import SettingsTab from "@/components/account/SettingsTab";
 import StatsTab from "@/components/account/StatsTab";
 import WordsTab from "@/components/account/WordsTab";
+import { Skeleton } from "@/components/account/ui";
 import { useHydrated } from "@/lib/store";
 
 const TABS = [
@@ -59,7 +60,7 @@ export default function AccountPage() {
         {hydrated ? (
           <active.Component />
         ) : (
-          <div className="h-64 animate-pulse rounded-xl bg-gray-200 dark:bg-slate-800" />
+          <Skeleton />
         )}
       </div>
     </>

@@ -15,6 +15,9 @@
 # production
 /build
 
+# word data, written by scripts/build-words.mjs
+/public/data/
+
 # misc
 .DS_Store
 *.pem

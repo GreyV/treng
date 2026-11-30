@@ -1,10 +1,11 @@
 import { useState } from "react";
 import Image from "next/image";
 
-import { Segmented } from "@/components/account/ui";
-import { WORDS } from "@/data/words";
+import { Segmented, Skeleton } from "@/components/account/ui";
+import WithWords from "@/components/WithWords";
 import { countByStatus, statusOf } from "@/lib/stats";
 import { WordStatus, setWordStatus, useAppState } from "@/lib/store";
+import { CardData } from "@/types";
 
 type Filter = WordStatus | "all";
 
@@ -20,16 +21,16 @@ const BADGE: Record<WordStatus, string> = {
 const actionClass =
   "rounded-md border border-gray-300 px-2 py-1 text-xs font-medium hover:bg-black/5 dark:border-slate-600 dark:hover:bg-white/10";
 
-const WordsTab = () => {
+const WordList = ({ all }: { all: CardData[] }) => {
   const { progress } = useAppState();
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
-  const counts = countByStatus(WORDS, progress);
+  const counts = countByStatus(all, progress);
 
   const q = query.trim().toLowerCase();
   // Matches the English word or one of its translations.
-  const words = WORDS.filter(
+  const words = all.filter(
     (w) =>
       (filter === "all" || statusOf(progress, w.id) === filter) &&
       (w.text.toLowerCase().includes(q) || w.translations.some((t) => t.toLowerCase().includes(q))),
@@ -46,7 +47,7 @@ const WordsTab = () => {
             setShown(PAGE_SIZE);
           }}
           options={[
-            { value: "all", label: `All ${WORDS.length}` },
+            { value: "all", label: `All ${all.length}` },
             { value: "learning", label: `Learning ${counts.learning}` },
             { value: "known", label: `Known ${counts.known}` },
             { value: "new", label: `New ${counts.new}` },
@@ -133,5 +134,7 @@ const WordsTab = () => {
     </div>
   );
 };
+
+const WordsTab = () => <WithWords loading={<Skeleton />}>{(words) => <WordList all={words.all} />}</WithWords>;
 
 export default WordsTab;

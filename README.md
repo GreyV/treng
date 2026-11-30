@@ -45,11 +45,13 @@ Next.js 16 (Pages Router), React 19, TypeScript, Tailwind CSS 3 and Sass, [Motio
 src/
 ├── components/     # Deck, card, quiz, layout, update banner, account tabs
 ├── data/           # Word lists, word edits, Ukrainian translations
-├── lib/            # Saved state, stats and sessions, quiz options
+├── lib/            # Saved state, word loading, stats and sessions, quiz options
 ├── pages/          # / (learning) and /account
 └── styles/
-public/             # Service worker, manifest, icons
-scripts/build-sw.mjs  # Writes the file list and version into out/sw.js
+public/             # Service worker, manifest, icons; data/ is built (not in git)
+scripts/
+├── build-words.mjs # Writes the word list and translations into public/data/
+└── build-sw.mjs    # Writes the file list and version into out/sw.js
 tools/              # Word list imports, LLM translation, admin app (not deployed)
 ```
 
@@ -68,7 +70,7 @@ npx firebase login
 npx firebase use --add
 ```
 
-Then `npm run deploy`. The word data is built into the site, so a change from the admin app goes live with the next deploy. Rules for caching and URLs are in [`firebase.json`](firebase.json). The service worker runs only in a production build: try it with `npm run build && npm run start`.
+Then `npm run deploy`. A change from the admin app goes live with the next deploy. The words and translations are files of their own (`/data/`), not part of the JS: the app loads them at start, and the service worker keeps them apart from the app's version, so new words need no update banner. An installed app shows them on the launch after the one that downloaded them. Rules for caching and URLs are in [`firebase.json`](firebase.json). The service worker runs only in a production build: try it with `npm run build && npm run start`.
 
 ## Licenses
 

@@ -11,6 +11,9 @@ export const Panel = ({ title, children }: { title?: string; children: ReactNode
   </section>
 );
 
+/** A tab's place while its data loads. */
+export const Skeleton = () => <div className="h-64 animate-pulse rounded-xl bg-gray-200 dark:bg-slate-800" />;
+
 interface SegmentedProps<T extends string | number> {
   label: string;
   options: readonly { value: T; label: string }[];
