@@ -5,7 +5,7 @@ import Link from "next/link";
 import QuizDeck from "@/components/QuizDeck";
 import SwipeableCards, { MAX_HISTORY } from "@/components/SwipeableCards";
 import { WordsError } from "@/components/WithWords";
-import { buildSession, countByStatus, newWordsFor, streak, today } from "@/lib/stats";
+import { buildSession, countByStatus, newWordsFor } from "@/lib/stats";
 import {
   LearnMode,
   WordProgress,
@@ -79,9 +79,6 @@ export default function IndexPage() {
     undoStack.current = undoStack.current.slice(0, -1);
   };
 
-  const day = today(state.activity);
-  const goal = state.profile.dailyGoal;
-  const days = streak(state.activity);
   // Words still to learn at the learner's level; easier new words are not counted.
   const activeMode = session?.mode ?? state.settings.mode;
   const pool = words ? wordsFor(words, activeMode) : [];
@@ -93,7 +90,7 @@ export default function IndexPage() {
       <p className="text-xl font-semibold">Session complete! 🎉</p>
       <p className="text-gray-500 dark:text-gray-400">
         {remaining > 0
-          ? `${remaining} ${remaining === 1 ? "word" : "words"} left to learn.`
+          ? "Start the next one, or see your progress in your account."
           : "You know all the words at your level. You can change the level or reset words in your account."}
       </p>
       <div className="mt-2 flex flex-wrap justify-center gap-3">
@@ -123,7 +120,7 @@ export default function IndexPage() {
         <meta name="description" content="Learn English words with swipeable flashcards and quizzes" />
       </Head>
 
-      <div className="mx-auto mb-4 flex w-full max-w-sm flex-col items-center gap-1.5">
+      <div className="mx-auto mb-5 flex w-full max-w-sm flex-col items-center gap-1.5">
         <div
           role="radiogroup"
           aria-label="Learning mode"
@@ -144,21 +141,6 @@ export default function IndexPage() {
           ))}
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400">{MODES.find((m) => m.value === activeMode)?.hint}</p>
-      </div>
-
-      <div className="mx-auto mb-5 w-full max-w-sm">
-        <div className="mb-1.5 flex justify-between text-sm text-gray-500 dark:text-gray-400">
-          <span>
-            Today: <b className="text-gray-900 dark:text-gray-100">{day.reviewed}</b> / {goal}
-          </span>
-          {days > 0 && <span>🔥 {days} {days === 1 ? "day" : "days"}</span>}
-        </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-gray-200 dark:bg-slate-700">
-          <div
-            className="h-full rounded-full bg-sapphire-600 transition-[width]"
-            style={{ width: `${Math.min(100, (day.reviewed / goal) * 100)}%` }}
-          />
-        </div>
       </div>
 
       {session?.mode === "quiz" ? (

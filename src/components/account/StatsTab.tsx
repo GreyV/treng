@@ -2,13 +2,15 @@ import Link from "next/link";
 
 import { Panel, Skeleton } from "@/components/account/ui";
 import WithWords from "@/components/WithWords";
-import { accuracy, countByStatus, lastDays, streak, today } from "@/lib/stats";
+import { accuracy, countByStatus, lastDays, newWordsFor, streak, today } from "@/lib/stats";
 import { useAppState } from "@/lib/store";
 import { CardData } from "@/types";
 
 const Stats = ({ words }: { words: CardData[] }) => {
   const { progress, activity, profile } = useAppState();
   const counts = countByStatus(words, progress);
+  // Words still to learn at the learner's level; easier new words are not counted.
+  const remaining = counts.learning + newWordsFor(words, progress, profile.level).length;
   const day = today(activity);
   const days = streak(activity);
   const acc = accuracy(progress);
@@ -34,6 +36,17 @@ const Stats = ({ words }: { words: CardData[] }) => {
           </Panel>
         ))}
       </div>
+
+      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+        {remaining > 0 ? (
+          <>
+            <b className="text-gray-900 dark:text-gray-100">{remaining}</b> {remaining === 1 ? "word" : "words"} left to
+            learn at level {profile.level} and up
+          </>
+        ) : (
+          `You know all the words from level ${profile.level} up`
+        )}
+      </p>
 
       <Panel title="Today">
         <div className="mb-2 flex items-baseline justify-between">

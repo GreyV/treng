@@ -164,9 +164,7 @@ const QuizDeck = ({ data, pool, requeueGap = 3, onAnswer, emptyState }: QuizDeck
 
       {/* Fixed height, so the buttons do not jump when the feedback shows. */}
       <div className="flex min-h-[4.5rem] w-full flex-col items-center justify-center gap-2 text-center" aria-live="polite">
-        {!answer ? (
-          <p className="text-sm text-gray-500">{queue.length} left</p>
-        ) : answer.correct ? (
+        {!answer ? null : answer.correct ? (
           <p className="font-semibold text-emerald-600 dark:text-emerald-400">Correct!</p>
         ) : (
           <>

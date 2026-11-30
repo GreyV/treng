@@ -147,8 +147,6 @@ const SwipeableCards = ({
         )}
       </div>
 
-      <p className="text-sm text-gray-500">{queue.length} left</p>
-
       <div className="flex items-center gap-5">
         <button
           type="button"
