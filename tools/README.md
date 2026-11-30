@@ -34,9 +34,9 @@ data/                        # Script inputs and reports, not loaded by the app
 
 ## Word list
 
-`npm run import:oxford` rebuilds `src/data/oxford.json` from the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) lists (it downloads the list page); `npm run import:oxford -- page.html` reads a saved copy. Ids must stay stable, since the app saves progress by id: see the main [README](../README.md#word-list).
+`npm run import:oxford` rebuilds `src/data/oxford.json` from the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) lists (it downloads the list page); `npm run import:oxford -- page.html` reads a saved copy. Ids must stay stable, since the app saves progress by id: see the main [README](../README.md#words-and-translations).
 
-`npm run import:octanove` rebuilds `src/data/octanove-c2.json` from the C2 words of the [Octanove Vocabulary Profile C1/C2](https://github.com/openlanguageprofiles/olp-en-cefrj) (it downloads the CSV from GitHub); `npm run import:octanove -- list.csv` reads a saved copy. Words the Oxford list already has with the same part of speech are left out, so run it after `npm run import:oxford`. Where the list gives two spellings (`maneuver/manoeuvre`), the script keeps the one the Oxford list would use: `-ize`, otherwise British. The list is CC BY-SA 4.0, see the main [README](../README.md#word-list).
+`npm run import:octanove` rebuilds `src/data/octanove-c2.json` from the C2 words of the [Octanove Vocabulary Profile C1/C2](https://github.com/openlanguageprofiles/olp-en-cefrj) (it downloads the CSV from GitHub); `npm run import:octanove -- list.csv` reads a saved copy. Words the Oxford list already has with the same part of speech are left out, so run it after `npm run import:oxford`. Where the list gives two spellings (`maneuver/manoeuvre`), the script keeps the one the Oxford list would use: `-ize`, otherwise British. The list is CC BY-SA 4.0, see the main [README](../README.md#licenses).
 
 ## Translations
 
