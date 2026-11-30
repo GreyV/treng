@@ -71,15 +71,12 @@ function shuffleKey(seed: number, id: string): number {
 
 const levelRank = (level: Level) => LEVELS.indexOf(level);
 
-// The word lists stop at C1, so a C2 learner gets C1 words.
-const HARDEST_WORD_LEVEL: Level = "C1";
-
 /**
  * New words for a learner at `level`: words of that level and harder.
  * Easier words are skipped as most likely known.
  */
 export function newWordsFor(words: CardData[], progress: Record<string, WordProgress>, level: Level) {
-  const from = Math.min(levelRank(level), levelRank(HARDEST_WORD_LEVEL));
+  const from = levelRank(level);
   return words.filter((w) => statusOf(progress, w.id) === "new" && levelRank(w.level) >= from);
 }
 

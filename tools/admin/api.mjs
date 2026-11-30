@@ -34,7 +34,7 @@ try {
 
 // Words per request when translating from here.
 const BATCH = 40;
-const WATCHED = ["oxford", "edits", "translations", "review", "wiktionary"];
+const WATCHED = ["oxford", "octanove", "edits", "translations", "review", "wiktionary"];
 
 let store = null;
 let mtimes = "";
@@ -48,7 +48,7 @@ async function getStore() {
   const now = await fileTimes();
   if (!store || now !== mtimes) {
     store = await loadStore();
-    store.oxfordById = new Map(store.oxford.map((w) => [w.id, w]));
+    store.listedById = new Map(store.listed.map((w) => [w.id, w]));
     mtimes = now;
   }
   return store;
@@ -65,7 +65,7 @@ function save(...what) {
 
 /** One word as the admin app sees it. */
 function view(s, word) {
-  const original = s.oxfordById.get(word.id);
+  const original = s.listedById.get(word.id);
   const seen = new Set();
   return {
     ...word,
@@ -122,11 +122,11 @@ async function updateWord(id, patch) {
     for (const key of ["text", "pos"]) {
       if (patch[key] !== undefined && !String(patch[key]).trim()) throw new HttpError(400, `${key} is empty`);
     }
-    const original = s.oxfordById.get(id);
+    const original = s.listedById.get(id);
     const edit = { ...s.edits[id] };
     for (const key of fields) {
       const value = key === "hidden" ? !!patch[key] : String(patch[key]).trim();
-      // An Oxford word keeps only what differs from the list; a word added here keeps everything.
+      // A listed word keeps only what differs from the list; a word added here keeps everything.
       if (original && (key === "hidden" ? !value : value === original[key])) delete edit[key];
       else edit[key] = value;
     }
@@ -147,7 +147,7 @@ async function addWord({ text, pos, level }) {
   if (!text || !pos) throw new HttpError(400, "text and pos are needed");
   checkLevel(level);
   const id = `custom_${slug(text)}-${slug(pos)}`;
-  if (findWord(s, id) || s.oxford.some((w) => w.text.toLowerCase() === text.toLowerCase() && w.pos === pos)) {
+  if (findWord(s, id) || s.listed.some((w) => w.text.toLowerCase() === text.toLowerCase() && w.pos === pos)) {
     throw new HttpError(409, `"${text}" (${pos}) is already in the list`);
   }
   s.edits[id] = { text, pos, level };
@@ -160,7 +160,7 @@ async function deleteWord(id) {
   const s = await getStore();
   const word = findWord(s, id);
   if (!word) throw new HttpError(404, `no word ${id}`);
-  if (!word.custom) throw new HttpError(400, "only words added here can be deleted; hide an Oxford word instead");
+  if (!word.custom) throw new HttpError(400, "only words added here can be deleted; hide a listed word instead");
   delete s.edits[id];
   delete s.translations[id];
   delete s.review[id];

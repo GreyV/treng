@@ -8,11 +8,11 @@ export interface AdminWord {
   pos: string;
   level: string;
   hidden: boolean;
-  /** Added in the admin app, not from the Oxford list. */
+  /** Added in the admin app, not from an imported list. */
   custom: boolean;
-  /** An Oxford word with its text, part of speech or level changed. */
+  /** A listed word with its text, part of speech or level changed. */
   edited: boolean;
-  /** The Oxford values of an edited word. */
+  /** The list's values of an edited word. */
   original?: { text: string; pos: string; level: string };
   translations: string[];
   /** Set while the translation waits for a person to check it. */

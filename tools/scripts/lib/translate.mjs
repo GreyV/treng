@@ -21,6 +21,7 @@ const APP = new URL("../../../", import.meta.url);
 const TOOLS = new URL("../../", import.meta.url);
 export const FILES = {
   oxford: new URL("src/data/oxford.json", APP),
+  octanove: new URL("src/data/octanove-c2.json", APP),
   edits: new URL("src/data/word-edits.json", APP),
   translations: new URL("src/data/translations/uk.json", APP),
   wiktionary: new URL("data/wiktionary-uk.json", TOOLS),
@@ -318,23 +319,27 @@ export const promptInput = (words, wiktionary) => words.map((w) => promptWord(w,
  * - translations: { id: ["…"] }, what the app shows
  * - review: { id: { verdict, translations, wiktionary, comment } }, for a person to check
  * - wiktionary: { id: [{ word, sense, … }] }, the candidates
- * - oxford, edits: the two halves of the word list
+ * - listed, edits: the two halves of the word list: the imported lists
+ *   (Oxford, Octanove C2) and the changes made in the admin app
  */
 export async function loadStore() {
   const store = {
-    oxford: JSON.parse(await readFile(FILES.oxford, "utf8")),
+    listed: [
+      ...JSON.parse(await readFile(FILES.oxford, "utf8")),
+      ...JSON.parse(await readFile(FILES.octanove, "utf8")),
+    ],
     edits: await readJson(FILES.edits, {}),
     translations: await readJson(FILES.translations, {}),
     review: await readJson(FILES.review, {}),
     wiktionary: await readJson(FILES.wiktionary, {}),
   };
-  store.words = mergeWords(store.oxford, store.edits);
+  store.words = mergeWords(store.listed, store.edits);
   return store;
 }
 
 /** The word list again, after store.edits changed. */
 export function remerge(store) {
-  store.words = mergeWords(store.oxford, store.edits);
+  store.words = mergeWords(store.listed, store.edits);
 }
 
 /** Takes checked translations into the store; returns how many of each verdict. */

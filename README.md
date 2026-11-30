@@ -101,7 +101,7 @@ public/
 └── icons/                   # App icons: SVG sources and the PNGs made from them
 scripts/build-sw.mjs         # Writes the file list and version into out/sw.js
 tools/                       # Local tools for the word data, not deployed (own package.json)
-├── scripts/                 # Oxford and Wiktionary imports, LLM translation
+├── scripts/                 # Oxford, Octanove and Wiktionary imports, LLM translation
 ├── admin/                   # Admin app (Vite + React)
 └── data/                    # Script inputs and reports, not loaded by the app
 ```
@@ -116,16 +116,16 @@ tools/                       # Local tools for the word data, not deployed (own 
 - **Quiz mode:** the switch above the progress bar changes between Cards and Quiz; the choice is saved in settings and starts a new session. The quiz shows the English word and three Ukrainian translations: the word's main translation and the main translations of two other words, of the same part of speech when possible, never one of the word's own meanings ([`src/lib/quiz.ts`](src/lib/quiz.ts)). Pick one with a tap or 1, 2, 3. A right answer marks the word known and the next word comes by itself; a wrong one shows the right answer and all the word's translations, marks the word as learning and brings it back a few words later with new options; Enter, Space or → goes on. Only words with a translation are asked. There is no undo in the quiz.
 - **Callbacks:** `onSwipeLeft(id)` and `onSwipeRight(id)` on `SwipeableCards` receive the id of the swiped card. Undo calls `onUndo(id, dir)`.
 - **Progress** is saved in `localStorage` under `treng:v1` ([`src/lib/store.ts`](src/lib/store.ts)); there is no login, so it stays in one browser. Each swipe updates the word's status (new → learning → known) and today's counts; undo reverts both.
-- **Sessions** take the words still being learned first, then new ones, up to the session size from settings. New words start at the English level from the profile and go up, easiest level first; easier words are skipped as most likely known (a C2 learner gets C1 words, the hardest in the list). Within a level, new words are shuffled by a seed saved in settings, so the order is random but the same in every session, and a word keeps its place when others are learned; "New order" in settings picks a new seed and turns shuffle on; the next session uses it. With shuffle off they go in list (alphabetical) order. Known words are skipped.
+- **Sessions** take the words still being learned first, then new ones, up to the session size from settings. New words start at the English level from the profile and go up, easiest level first; easier words are skipped as most likely known. Within a level, new words are shuffled by a seed saved in settings, so the order is random but the same in every session, and a word keeps its place when others are learned; "New order" in settings picks a new seed and turns shuffle on; the next session uses it. With shuffle off they go in list (alphabetical) order. Known words are skipped.
 - **Account** (`/account`) shows progress (counts, today vs. daily goal, streak, last 7 days), the word list with filters and manual status changes, settings (session size, repeat gap, shuffle and a new random order, reset progress) and the profile (name, avatar, level, daily goal).
 
 ### Word list
 
-The words are the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) lists: 5975 entries, each one headword with one part of speech and a CEFR level from A1 to C1. [`src/data/oxford.json`](src/data/oxford.json) is built by `npm run import:oxford` in [`tools/`](tools/README.md).
+The words are the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) lists, 5975 entries from A1 to C1, and the C2 words of the [Octanove Vocabulary Profile C1/C2](https://github.com/openlanguageprofiles/olp-en-cefrj), 954 entries that the Oxford list does not have. Each entry is one headword with one part of speech and a CEFR level. [`src/data/oxford.json`](src/data/oxford.json) is built by `npm run import:oxford` and [`src/data/octanove-c2.json`](src/data/octanove-c2.json) by `npm run import:octanove`, both in [`tools/`](tools/README.md).
 
-Progress is stored by id, so ids must stay stable. An id is the Oxford entry link plus the part of speech (`abandon_1-verb`, `lie1_1-verb`, `lie2_1-verb`), because one entry can cover several parts of speech and one word can have several entries.
+Progress is stored by id, so ids must stay stable. An Oxford id is the Oxford entry link plus the part of speech (`abandon_1-verb`, `lie1_1-verb`, `lie2_1-verb`), because one entry can cover several parts of speech and one word can have several entries. An Octanove id is `octanove_` plus the word and the part of speech (`octanove_abhor-verb`).
 
-The lists belong to Oxford University Press. They are fine for a prototype; before publishing the app, get permission or switch to an open list such as the CEFR-J Wordlist.
+The Oxford lists belong to Oxford University Press. They are fine for a prototype; before publishing the app, get permission or switch to an open list such as the CEFR-J Wordlist. The Octanove Vocabulary Profile is by Octanove Labs under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/): the app must credit it, and the word list built from it is shared under the same license.
 
 ### Translations
 

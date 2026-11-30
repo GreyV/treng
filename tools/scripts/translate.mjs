@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Builds src/data/translations/uk.json: Ukrainian translations for every word in
-// the word list (src/data/oxford.json with the changes in word-edits.json; hidden
-// words are skipped), picked by an LLM from the Wiktionary candidates in
+// the word list (src/data/oxford.json and src/data/octanove-c2.json with the
+// changes in word-edits.json; hidden words are skipped), picked by an LLM from the Wiktionary candidates in
 // data/wiktionary-uk.json (see scripts/import-wiktionary.mjs), checked, and
 // filled in where Wiktionary has none.
 //

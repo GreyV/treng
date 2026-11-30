@@ -294,7 +294,7 @@ function WordRow({ word, levels, shared, selected, onToggle }: RowProps) {
             {word.edited && (
               <span
                 className="badge bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300"
-                title={`Oxford: ${word.original?.text}, ${word.original?.pos}, ${word.original?.level}`}
+                title={`List: ${word.original?.text}, ${word.original?.pos}, ${word.original?.level}`}
               >
                 changed
               </span>
@@ -479,7 +479,7 @@ function WordFields({ initial, levels, submitLabel, onSubmit, onCancel, onReset 
         {onReset && (
           <button type="button" className="btn-ghost" onClick={onReset}>
             <Icon name="undo" />
-            Back to Oxford
+            Back to list
           </button>
         )}
       </div>

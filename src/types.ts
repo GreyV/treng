@@ -9,7 +9,7 @@ export interface CardData {
   text: string;
   /** Part of speech: "noun", "verb", "adjective"… */
   pos: string;
-  /** CEFR level of the word, A1–C1. */
+  /** CEFR level of the word, A1–C2. */
   level: Level;
   /** Ukrainian translations, the most common meaning first; empty if none yet. */
   translations: string[];

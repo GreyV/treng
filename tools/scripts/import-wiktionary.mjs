@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Collects Ukrainian translations from English Wiktionary for the words in
-// src/data/oxford.json and writes them to data/wiktionary-uk.json.
+// src/data/oxford.json and src/data/octanove-c2.json and writes them to
+// data/wiktionary-uk.json.
 //
 //   npm run import:wiktionary                        # use the cached dump, download it if missing
 //   npm run import:wiktionary -- --refresh           # download a fresh dump first
@@ -22,11 +23,11 @@ import { pipeline } from "node:stream/promises";
 import { createGunzip } from "node:zlib";
 
 const URL = "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz";
-const OXFORD = new globalThis.URL("../../src/data/oxford.json", import.meta.url);
+const LISTS = ["oxford.json", "octanove-c2.json"].map((name) => new globalThis.URL(`../../src/data/${name}`, import.meta.url));
 const OUT = new globalThis.URL("../data/wiktionary-uk.json", import.meta.url);
 const CACHE = fileURLToPath(new globalThis.URL("../.cache/kaikki-English.jsonl.gz", import.meta.url));
 
-// Oxford part of speech -> Wiktionary (wiktextract) parts of speech.
+// Our part of speech -> Wiktionary (wiktextract) parts of speech.
 const POS = {
   noun: ["noun"],
   verb: ["verb"],
@@ -107,10 +108,10 @@ function ukrainian(entry) {
   return out;
 }
 
-const oxford = JSON.parse(await readFile(OXFORD, "utf8"));
-for (const { pos } of oxford) if (!POS[pos]) throw new Error(`No Wiktionary part of speech for "${pos}"`);
+const listed = (await Promise.all(LISTS.map(async (url) => JSON.parse(await readFile(url, "utf8"))))).flat();
+for (const { pos } of listed) if (!POS[pos]) throw new Error(`No Wiktionary part of speech for "${pos}"`);
 
-const ours = new Set(oxford.map((w) => w.text));
+const ours = new Set(listed.map((w) => w.text));
 
 // Any English word -> its entries with Ukrainian translations: [{ pos, candidates }].
 const uk = new Map();
@@ -160,7 +161,7 @@ const dedupe = (candidates) => {
 //    the two dictionaries classify differently, like a determiner listed as a pronoun.
 const result = [];
 const counts = { pos: 0, spelling: 0, otherPos: 0 };
-for (const word of oxford) {
+for (const word of listed) {
   let candidates = withPos(uk.get(word.text), word.pos);
   let source = "pos";
 
@@ -191,7 +192,7 @@ await writeFile(
 );
 
 console.log(
-  `Read ${lines.toLocaleString()} entries. Translations for ${result.length} of ${oxford.length} words ` +
+  `Read ${lines.toLocaleString()} entries. Translations for ${result.length} of ${listed.length} words ` +
     `written to data/wiktionary-uk.json:`,
   counts,
 );
